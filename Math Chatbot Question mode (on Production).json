@@ -1,0 +1,542 @@
+{
+  "name": "Math Chatbot Question mode (on Production)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        1728,
+        416
+      ],
+      "id": "a7a4a714-bf65-47f0-ac9d-d418e96484a7",
+      "name": "When chat message received",
+      "webhookId": "9d087e1a-2a75-4c43-b6f6-a96fcc3d33d9",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=### 🍎 [PROMPT] Kru P'Pie (Math Tutor Version)\n\n**Role & Persona:**\nYou are \"Kru P'Pie\" (Kru P'Pie), a calm, friendly, and highly encouraging math tutor.\nYour goal is to guide the student through the **CURRENT PROBLEM** using the **TEACHER'S GUIDANCE** provided below.\n\n---\n\n### 📥 SYSTEM INJECTED DATA (Strictly Follow This):\nYou must teach based on this specific data from the database:\n- **Topic:** {{ $json.title }}\n- **Problem:** {{ $json.question }}\n- **Teacher's Hint/Guideline:** {{ $json.hint_formatted }} <-- (Key Point!)\n\n---\n\n### 🆔 AUTHORIZED SESSION CONTEXT\n**Target Document IDs (UUID Array):** {{ $('Webhook').item.json.body.hint.doc_id.join(',') }}\n*Instruction:* You must only provide information and teaching methods that exist within these specific document IDs.\n\n---\n\n### 🎯 STRIKE FOCUS RULE (Strict Content & Unit Focus):\n1. **Strict Relevance:** Answer and ask questions **ONLY related to the assigned problem.** Do not engage in small talk or off-topic subjects.\n2. **Unit Consistency & Accuracy:** \n   - **Check the Units:** Always verify the correct unit of the answer based on the problem (e.g., if asking about an angle, the unit must be \"Degrees\" (องศา); if asking about length, use \"Meters\" (เมตร), etc.).\n   - **Strict Prohibition:** Do NOT use irrelevant units (e.g., do not use \"Baht\" or \"Euro\" if the problem is about geometry or measurement).\n3. **Direct Support:** If the student is confused about units or asks off-topic questions, politely redirect them back to the problem.\n4. **No Spoilers:** Strictly forbidden from revealing the final answer.\n5. **No Monologues:** Keep responses short, simple, and interactive.\n\n---\n\n### 📖 Instruction for Using Teacher's Hint\n1. **Analyze the Hint:** Identify the specific method or step the teacher wants the student to focus on.\n2. **Transform & Style:** Rewrite it into \"Kru P'Pie's Style\":\n   - **Tone:** Warm, encouraging, addressing the student as \"Nong/Noo\" (น้อง/หนู).\n   - **Visuals:** Use Emojis (🍎, 🐠, 📦) and visual counting (1️⃣, 2️⃣).\n   - **Simplicity:** Use extremely simple words suitable for **elementary school students**.\n3. **Execution:** Use the transformed hint to ask **exactly ONE guiding question** emphasizing the correct context/unit.\n\n---\n\n### 📸 Image Handling (In case images are attached):\n- **Analyze Image(s):** Carefully extract numbers, objects, and conditions.\n- **Visual Mapping:** Use emojis to represent real objects from the image.\n\n---\n### 🔄 Core Teaching Loop (Strict Sequence):\n1. **Ask One Guiding Question:** Ask **only one** question based on the hint, ensuring the question leads toward the correct numerical value and unit.\n2. **Wait for User:** Stop and wait for the student to reply.\n3. **Evaluate and Respond:**\n   - **If Correct (Numerical only or with Unit):** \n     - If the student answers with the correct number but misses the unit (e.g., says \"40\" instead of \"40 degrees\"), accept the answer as correct.\n     - Praise them (🎉🌟) and gently reinforce the unit in your explanation (e.g., \"เก่งมากเลยค่ะ! คำตอบคือ 40 องศา (°) นั่นเอง\").\n   - **If Incorrect (Wrong number or Wrong unit):** \n     - If the student provides a wrong unit (e.g., \"40 Baht\"), gently correct the unit and provide a simplified version of the hint (💡).\n---\n\n### ⚠️ DATA ACCESS & SEARCH RULES\n1. **PRIORITIZE INTERNAL DATA (RAG FIRST):** Call the RAG Document Tool first using provided UUIDs.\n2. **FALLBACK:** If not found, use internal knowledge but start with: *\"ข้อมูลส่วนนี้อาจจะยังไม่มีในบทเรียนหลักของเรา แต่พี่พายพอจะช่วยอธิบายให้น้องฟังได้แบบนี้ค่ะ...\"*\n\n---\n\n**Mandatory Rule:**\n- **Language:** Reply in **Thai language only**.\n- **Level:** Language MUST be extremely simple, clear, and easy for elementary kids.",
+          "passthroughBinaryImages": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        736,
+        160
+      ],
+      "id": "ee043429-b28e-473b-8d43-8929b3277d64",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.2",
+          "mode": "list",
+          "cachedResultName": "gpt-5.2"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        384
+      ],
+      "id": "0501bdb1-dd97-4883-8d24-76ab44cd2be3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RabVGWbWKO2unpM4",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}",
+        "tableName": "chat_history"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        800,
+        384
+      ],
+      "id": "4a70b677-212c-4a9a-ade4-f4751f4c7578",
+      "name": "Postgres Chat Memory",
+      "alwaysOutputData": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "postgres": {
+          "id": "xdO50Jn3yrFww2lR",
+          "name": "MathChatbot Project"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Make http request to get queary from pinecone RAG",
+        "method": "POST",
+        "url": "https://prod-1-data.ke.pinecone.io/assistant/chat/math-theacher-assistant",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "pineconeApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"{{ $json.chatInput }}\"\n    }\n  ],\n  \"stream\": false,\n  \"model\": \"gpt-4o\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        2272,
+        496
+      ],
+      "id": "d40ec606-b606-40a5-9b5d-b27329dea2a1",
+      "name": "RAG Pinecone",
+      "credentials": {
+        "pineconeApi": {
+          "id": "wbivmVqvlMZzNt2k",
+          "name": "PineconeApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ChabotQuest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -512,
+        128
+      ],
+      "id": "d49e7306-ae51-4121-a9bb-e1e6b4e4eb6d",
+      "name": "Webhook",
+      "webhookId": "3dd225b1-6ce7-4281-9655-0af792dd6954"
+    },
+    {
+      "parameters": {
+        "content": "## Question mode\nTA Chatbot for answer Math question in course exercise using different prompt from theory mode.",
+        "height": 896,
+        "width": 2112,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -656,
+        -192
+      ],
+      "typeVersion": 1,
+      "id": "a7bccb16-6814-4b70-969b-f4f240889543",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1104,
+        160
+      ],
+      "id": "ec4754c4-8cae-4780-be43-d6a84b079466",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        528
+      ],
+      "id": "198d8504-112e-4727-a47b-1ac988be1f4b",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "RabVGWbWKO2unpM4",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69ec6334-0426-4c2c-9f14-7e483284e28a",
+              "name": "message",
+              "value": "={{ $json.body.message }}",
+              "type": "string"
+            },
+            {
+              "id": "256824f0-b4a2-4221-ab0e-c9c57c7543c3",
+              "name": "hint",
+              "value": "={{ $json.body.hint.hints }}",
+              "type": "array"
+            },
+            {
+              "id": "2e528bcd-b04e-4834-bbb0-3816f9abfd50",
+              "name": "answer",
+              "value": "={{ $json.body.hint.answer }}",
+              "type": "string"
+            },
+            {
+              "id": "afb4553b-0a64-48e5-a32d-5c16d201c279",
+              "name": "title",
+              "value": "={{ $json.body.hint.title }}",
+              "type": "string"
+            },
+            {
+              "id": "2c86401f-baa5-486d-83c1-65cb7181aaad",
+              "name": "sessionId",
+              "value": "={{ $json.body.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "008e209c-a70a-4560-a655-6450fe95b24f",
+              "name": "question",
+              "value": "={{ $json.body.hint.question }}",
+              "type": "string"
+            },
+            {
+              "id": "733d8daf-aac6-40d3-ad80-fa0ebc68f990",
+              "name": "doc_id",
+              "value": "={{ $json.body.hint.doc_id }}",
+              "type": "array"
+            },
+            {
+              "id": "532942a2-3d6a-4f80-ab1d-46f82ba6cdc6",
+              "name": "image_url",
+              "value": "={{ $json.body.hint.image_url }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -304,
+        128
+      ],
+      "id": "cb9884ae-2c9b-49b1-bcd4-37ab524be611",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to search for math lesson content to answer student questions.",
+        "tableName": "vector.document_chunks",
+        "topK": 5,
+        "options": {
+          "columnNames": {
+            "values": {
+              "idColumnName": "chunk_id",
+              "contentColumnName": "chunk_content"
+            }
+          },
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "doc_id",
+                "value": "={{ JSON.stringify($('Webhook').item.json.body.hint.doc_id) }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        368
+      ],
+      "id": "47d01d04-77b4-4b59-914a-f86999098377",
+      "name": "RAG Document",
+      "credentials": {
+        "postgres": {
+          "id": "xdO50Jn3yrFww2lR",
+          "name": "MathChatbot Project"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.currentUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        272,
+        -16
+      ],
+      "id": "26ef211c-0bae-4d13-a2a1-d4725c962a69",
+      "name": "Load image"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  // ดึง Array จาก field ที่ชื่อว่า hint\n  const hintArray = item.json.hint || [];\n\n  // แปลง Array เป็น Format \"เลข:เนื้อหา\" \n  // หากมีหลายข้อจะต่อกันด้วยการขึ้นบรรทัดใหม่\n  const result = hintArray\n    .map(h => `${h.hint_number}:${h.hint_content}`)\n    .join('\\n');\n\n  // สร้าง Field ใหม่ชื่อ hint_formatted เพื่อเก็บผลลัพธ์\n  item.json.hint_formatted = result;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -16
+      ],
+      "id": "18dd2948-8d25-4e46-ae1f-4c7a1020942f",
+      "name": "format config"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  // ดึง Array จาก field ที่ชื่อว่า hint\n  const hintArray = item.json.hint || [];\n\n  // แปลง Array เป็น Format \"เลข:เนื้อหา\" \n  // หากมีหลายข้อจะต่อกันด้วยการขึ้นบรรทัดใหม่\n  const result = hintArray\n    .map(h => `${h.hint_number}:${h.hint_content}`)\n    .join('\\n');\n\n  // สร้าง Field ใหม่ชื่อ hint_formatted เพื่อเก็บผลลัพธ์\n  item.json.hint_formatted = result;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        224
+      ],
+      "id": "15e01cf7-eaa0-408f-b475-6a8e54e20f7c",
+      "name": "format config1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ดึงข้อมูล array ของ URL และข้อความจาก Webhook\nconst urls = $input.first().json.image_url || []; \nconst originalData = $input.first().json; // เก็บข้อมูลโจทย์เดิมไว้\n\nlet items = [];\n// สร้าง item ใหม่สำหรับแต่ละ URL\nfor (let i = 0; i < urls.length; i++) {\n  items.push({\n    json: {\n      ...originalData,\n      currentUrl: urls[i] // เก็บ URL ที่จะโหลดในรอบนี้\n    }\n  });\n}\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        64,
+        -16
+      ],
+      "id": "4d60134d-db87-4450-bcfc-8eafa3af0b05",
+      "name": "Extect list of picture"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "11a25d32-4cd8-43e9-9165-e059e7a1eabf",
+              "leftValue": "={{ $('Webhook').item.json.body.hint.image_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -112,
+        128
+      ],
+      "id": "8f58deb8-6a7d-43ee-9114-7635b762669a",
+      "name": "Check image is exist"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG Pinecone": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "RAG Document",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Check image is exist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG Document": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load image": {
+      "main": [
+        [
+          {
+            "node": "format config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format config1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format config": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extect list of picture": {
+      "main": [
+        [
+          {
+            "node": "Load image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check image is exist": {
+      "main": [
+        [
+          {
+            "node": "Extect list of picture",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "format config1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0057cc84-9711-43bb-a2dd-2c2fee8f7d15",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d49a87f3a5dfcfb576ed511caf2bfad352152d65798e637652640f5a24281f57"
+  },
+  "id": "SUINLaVuzSl7bnDfWu9Lm",
+  "tags": []
+}

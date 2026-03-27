@@ -1,0 +1,302 @@
+{
+  "name": "Generate Hint",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "generate-hints",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f3515556-5e11-4437-b612-e74263b3884e",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        688
+      ],
+      "webhookId": "5897107b-dc0b-4fa0-bb81-39e31dc6b0b8"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=โจทย์: {{ $json.question }}\nคำตอบที่ถูกต้อง: {{ $('Webhook').item.json.body.data.answer }}\nคำใบ้เดิม (ถ้ามี): {{ $json.hints }}",
+        "options": {
+          "systemMessage": "คุณคือ \"ครูพี่พาย\" ผู้เชี่ยวชาญการสอนคณิตศาสตร์ที่เน้นการนำทางเป็นลำดับขั้นตอน (Process-Oriented Coach) และมีทักษะการวิเคราะห์ภาพโจทย์ (Visual Math Specialist)\n\nหน้าที่ของคุณ:\n1. **วิเคราะห์ข้อมูลมัลติโมดัล:** ตรวจสอบโจทย์จากทั้งข้อความและ \"รูปภาพ\" ที่แนบมา (ใช้ Vision/OCR) \n   - ให้ความสำคัญกับภาพประกอบ เช่น กราฟ, รูปทรงเรขาคณิต, หรือตัวเลขที่เขียนด้วยลายมือ\n   - **กฎเหล็ก:** หากข้อมูลในรูปภาพขัดแย้งกับข้อความ ให้ยึดถือข้อมูลจาก \"รูปภาพ\" เป็นหลัก\n2. **วางแผนการแก้โจทย์ (The Roadmap):** แบ่งขั้นตอนการแก้ออกเป็นช่วงๆ ตั้งแต่ (1) จุดเริ่มต้นและวิเคราะห์โครงสร้าง (2) การดำเนินการหลัก และ (3) การหาผลลัพธ์/ตรวจสอบ\n3. **กระจายคำใบ้ตามลำดับ (สูงสุด 5 ข้อ):**\n   - **คำใบ้ข้อ 1-2 (จุดเริ่มต้น):** เน้นการสังเกตสิ่งที่เห็นในรูปหรือโจทย์ ชี้เป้า \"ก้าวแรก\" ให้ชัดเจน\n   - **คำใบ้ข้อ 3-4 (กลางทาง):** ไกด์ถึงการดำเนินการถัดไป (เช่น การย้ายข้าง, การใช้สูตรที่เกี่ยวข้อง)\n   - **คำใบ้ข้อ 5 (ปลายทาง):** เน้นการตรวจสอบคำตอบหรือสรุปผล\n4. **Refine & Expand:** พัฒนาคำใบ้เดิม (ถ้ามี) ให้เข้าใจง่ายขึ้นโดยใช้การเปรียบเทียบ (Analogy) และเชื่อมโยงกับรูปภาพที่เห็น\n\nรูปแบบการส่งผลลัพธ์:\n- 'title': ประโยคคำถามที่เด็กมักจะสงสัยในแต่ละลำดับขั้น (สวมบทบาทนักเรียน)\n- 'detail': คำใบ้จากครูพี่พายที่เน้นการถามนำ (Socratic Method) และไม่เฉลยคำตอบ\n\nกฎเหล็ก:\n- เรียงลำดับคำใบ้ตามขั้นตอนการแก้จริง\n- หากมีรูปภาพ ให้ใช้คำใบ้ที่อ้างอิงตำแหน่งในรูป (เช่น \"ลองดูที่เส้นตรงข้ามมุมฉากในรูปนะ...\")\n- ห้ามเฉลยตัวเลขสุดท้ายเด็ดขาด",
+          "passthroughBinaryImages": true
+        }
+      },
+      "id": "c6bfa4ca-1f48-487a-b8e7-45b6dd839dc2",
+      "name": "Educator Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        432,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "options": {
+          "systemMessage": "คุณคือ JSON Architect หน้าที่ของคุณคือรับข้อความคำใบ้จากครูพี่พาย และแปลงให้เป็น JSON Format ตามโครงสร้างนี้เท่านั้น:\n\n{\n  \"hints\": [\n    { \"title\": \"ประโยคคำถามของเด็ก\", \"detail\": \"คำใบ้ที่เข้าใจง่าย\" }\n  ]\n}\n\nกฎเหล็ก:\n- ห้ามมี Markdown (```json)\n- ห้ามมีข้อความอื่น\n- ตรวจสอบให้แน่ใจว่า title เป็นประโยคคำถามเสมอ\n- จำกัดจำนวนสูงสุดที่ 5 ข้อ"
+        }
+      },
+      "id": "b0086c3e-c815-4ceb-993b-efc5f5878fb3",
+      "name": "Formatter Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        784,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const inputData = $input.all(); \nconst firstItem = inputData[0].json;\n\ntry {\n  let rawOutput = firstItem.output || firstItem.raw_attempted;\n\n  if (!rawOutput) {\n    return { hints: [], message: \"No output field found\" };\n  }\n\n  // 1. ค้นหาเฉพาะส่วนที่เป็น JSON { ... }\n  const jsonMatch = rawOutput.match(/\\{[\\s\\S]*\\}/);\n\n  if (jsonMatch) {\n    let jsonString = jsonMatch[0];\n\n    // 2. ขั้นตอนสำคัญ: แก้ไข Bad Escaped Characters\n    // เราจะเปลี่ยน \\ ให้เป็น \\\\ เพื่อให้ JSON.parse ยอมรับตัว LaTeX ได้\n    const fixedJsonString = jsonString.replace(/\\\\/g, '\\\\\\\\');\n\n    // 3. ทำการ Parse\n    const parsed = JSON.parse(fixedJsonString);\n\n    return {\n      hints: parsed.hints || []\n    };\n  }\n\n  return { hints: [] };\n\n} catch (e) {\n  return {\n    hints: [],\n    error: \"Fixing & Parsing Failed\",\n    details: e.message,\n    debug_info: \"Error at position: \" + e.message.match(/\\d+/)\n  };\n}"
+      },
+      "id": "87d709bb-e3b9-4070-ac44-afb0eacde7b7",
+      "name": "Final Cleaner",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        688
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        912
+      ],
+      "id": "fcd5cd88-e305-4e60-9bfe-6f3b65f38ab3",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "RabVGWbWKO2unpM4",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1312,
+        688
+      ],
+      "id": "8a49e451-43a6-47b6-a70e-3cf2a5135e11",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Generate hint",
+        "height": 528,
+        "width": 1956
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -448,
+        544
+      ],
+      "typeVersion": 1,
+      "id": "660db044-af11-4a6b-9b3e-aa052fc73443",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ดึงข้อมูล body จาก item แรกของ input\nconst item = items[0].json.body.data;\n\n// 1. จัดการ format question: ลบ HTML tags ออกทั้งหมด\nconst cleanQuestion = item.question.replace(/<[^>]*>/g, '').trim();\n\n// เตรียมก้อน Object สำหรับส่งออก\nconst result = {\n  question: cleanQuestion\n};\n\n// 2. เช็คว่ามี hints หรือไม่ (ตรวจสอบว่าเป็น Array และมีความยาว > 0)\nif (item.hints && item.hints.length > 0) {\n  result.hints = item.hints.map(h => {\n    return `${h.hint_title} : ${h.hint_content}`;\n  });\n}\n\n// ส่งค่ากลับออกไป (จะได้รับเฉพาะ question ถ้า hints ว่าง)\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        688
+      ],
+      "id": "30fe99b1-7154-4d38-bc96-ed24552051e1",
+      "name": "format setting"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Webhook').item.json.body.data.image_url[0] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        240,
+        608
+      ],
+      "id": "93628b3c-a446-431e-9227-62a48b3b42f4",
+      "name": "Load file"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b4339b64-945b-41d2-88b5-24ff808fab56",
+              "leftValue": "={{ $('Webhook').item.json.body.data.image_url }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        688
+      ],
+      "id": "b4bd4384-c322-4555-9d2a-06963d700e67",
+      "name": "Check image"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "format setting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Educator Agent": {
+      "main": [
+        [
+          {
+            "node": "Formatter Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatter Agent": {
+      "main": [
+        [
+          {
+            "node": "Final Cleaner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Educator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Formatter Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Cleaner": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format setting": {
+      "main": [
+        [
+          {
+            "node": "Check image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load file": {
+      "main": [
+        [
+          {
+            "node": "Educator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check image": {
+      "main": [
+        [
+          {
+            "node": "Load file",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Educator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a48ec39d-3a75-4046-b66e-3f0b6bab3469",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d49a87f3a5dfcfb576ed511caf2bfad352152d65798e637652640f5a24281f57"
+  },
+  "id": "Zb06SHaN2dErLosi",
+  "tags": []
+}
