@@ -38,15 +38,11 @@ If using Docker Run:
    ```
 
    2. Stop and Remove the old container:
-    ```
-    docker stop n8n
-    docker rm n8n
-    ```
-      ```
-   4. Run the container again:
-    (Repeat the command from Method A. Ensure the volume name n8n_data is exactly the same).
-      
-    
-  
+ ```bash
 
-    
+    docker stop n8n
+
+    docker rm n8n
+   ```
+   3. Run the container again:
+    (Repeat the command from Method A. Ensure the volume name n8n_data is exactly the same)
